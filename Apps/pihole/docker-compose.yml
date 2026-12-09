@@ -7,13 +7,13 @@ services:
     # Host network: sees the real client addresses and answers DNS on port 53.
     network_mode: host
     environment:
-      TZ: ${TZ:-Europe/Sofia}
+      TZ: ${TZ:-Etc/UTC}
       FTLCONF_webserver_port: ${APP_PORT}
       # also answer clients from other subnets, such as Tailscale (100.x)
       FTLCONF_dns_listeningMode: all
       FTLCONF_dns_upstreams: ${DNS_UPSTREAMS:-9.9.9.9;149.112.112.112;1.1.1.1}
       # local device names from the router: true,<LAN>,<router>,<domain>
-      FTLCONF_dns_revServers: ${REV_SERVER:-true,192.168.0.0/24,192.168.0.1,home.lan}
+      FTLCONF_dns_revServers: ${REV_SERVER:-}
       # the router keeps doing DHCP
       FTLCONF_dhcp_active: "false"
     volumes:
@@ -55,13 +55,13 @@ x-docker-apps:
   description:
     en: >-
       A DNS server for the whole home that blocks ads and trackers on every device, with
-      statistics per device. Local device names come from the router.
+      statistics per device. Local device names can come from the router.
     de: >-
       Ein DNS-Server für das ganze Zuhause, der Werbung und Tracker auf jedem Gerät blockiert,
-      mit Statistiken pro Gerät. Lokale Gerätenamen kommen vom Router.
+      mit Statistiken pro Gerät. Lokale Gerätenamen können vom Router kommen.
     bg: >-
       DNS сървър за целия дом, който блокира рекламите и проследяването на всяко устройство,
-      със статистика по устройства. Имената на локалните устройства идват от рутера.
+      със статистика по устройства. Имената на локалните устройства могат да идват от рутера.
   tips:
     en: >-
       Set the admin password once: sudo docker exec -it pihole pihole setpassword. Needs port
@@ -80,8 +80,7 @@ x-docker-apps:
       label: Upstream DNS servers, separated by ;
       default: 9.9.9.9;149.112.112.112;1.1.1.1
     - key: REV_SERVER
-      label: "Local names from the router: true,<LAN>,<router>,<domain>"
-      default: true,192.168.0.0/24,192.168.0.1,home.lan
+      label: "Local names from the router: true,<LAN>,<router>,<domain> (empty - none)"
     - key: TZ
       label: Time zone
-      default: Europe/Sofia
+      default: Etc/UTC

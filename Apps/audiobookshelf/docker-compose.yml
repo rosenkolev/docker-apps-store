@@ -4,13 +4,13 @@ services:
     image: ghcr.io/advplyr/audiobookshelf:2.38.0
     container_name: audiobookshelf
     restart: unless-stopped
-    user: ${PUID:-1000}:${PGID:-1003}
+    user: ${PUID:-1000}:${PGID:-1000}
     ports:
       - target: 80
         published: ${APP_PORT}
         protocol: tcp
     environment:
-      TZ: ${TZ:-Europe/Sofia}
+      TZ: ${TZ:-Etc/UTC}
     volumes:
       - type: bind
         source: ${APP_DATA_DIR}/config
@@ -21,13 +21,13 @@ services:
       # one folder per book (the OpenCloud Books space); writable so books can be deleted
       # from the app
       - type: bind
-        source: ${BOOKS_DIR:-/mnt/nas/files/spaces/Books}
+        source: ${BOOKS_DIR}
         target: /books
         bind:
           create_host_path: true
       # podcast downloads (outside OpenCloud on purpose)
       - type: bind
-        source: ${PODCASTS_DIR:-/mnt/nas/media/podcasts}
+        source: ${PODCASTS_DIR}
         target: /podcasts
         bind:
           create_host_path: true
@@ -84,16 +84,16 @@ x-docker-apps:
   variables:
     - key: BOOKS_DIR
       label: Books folder on the host
-      default: /mnt/nas/files/spaces/Books
+      required: true
     - key: PODCASTS_DIR
       label: Podcasts folder on the host
-      default: /mnt/nas/media/podcasts
+      required: true
     - key: PUID
       label: User id that owns the books
       default: "1000"
     - key: PGID
       label: Group id that owns the books
-      default: "1003"
+      default: "1000"
     - key: TZ
       label: Time zone
-      default: Europe/Sofia
+      default: Etc/UTC

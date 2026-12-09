@@ -6,9 +6,9 @@ services:
     restart: unless-stopped
     # Host network: TVs and phones find the server on the LAN. Web UI on port 8096.
     network_mode: host
-    user: ${PUID:-1000}:${PGID:-1003}
+    user: ${PUID:-1000}:${PGID:-1000}
     environment:
-      TZ: ${TZ:-Europe/Sofia}
+      TZ: ${TZ:-Etc/UTC}
     volumes:
       - type: bind
         source: ${APP_DATA_DIR}/config
@@ -18,19 +18,19 @@ services:
         target: /cache
       # movies, TV shows and music; writable so movies can be deleted from Jellyfin
       - type: bind
-        source: ${MEDIA_DIR:-/mnt/nas/media}
+        source: ${MEDIA_DIR}
         target: /media
         bind:
           create_host_path: true
       # OpenCloud spaces (Books, Audiobooks, ...) and personal drives (Audio folders)
       - type: bind
-        source: ${SPACES_DIR:-/mnt/nas/files/spaces}
+        source: ${SPACES_DIR}
         target: /spaces
         read_only: true
         bind:
           create_host_path: true
       - type: bind
-        source: ${PERSONAL_DIR:-/mnt/nas/files/personal}
+        source: ${PERSONAL_DIR}
         target: /personal
         read_only: true
         bind:
@@ -93,19 +93,19 @@ x-docker-apps:
   variables:
     - key: MEDIA_DIR
       label: Media folder on the host
-      default: /mnt/nas/media
+      required: true
     - key: SPACES_DIR
       label: OpenCloud spaces folder on the host (read-only)
-      default: /mnt/nas/files/spaces
+      required: true
     - key: PERSONAL_DIR
       label: OpenCloud personal drives folder on the host (read-only)
-      default: /mnt/nas/files/personal
+      required: true
     - key: PUID
       label: User id that owns the media
       default: "1000"
     - key: PGID
       label: Group id that owns the media
-      default: "1003"
+      default: "1000"
     - key: TZ
       label: Time zone
-      default: Europe/Sofia
+      default: Etc/UTC

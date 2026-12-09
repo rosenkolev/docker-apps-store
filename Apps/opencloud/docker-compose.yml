@@ -7,7 +7,7 @@ services:
     image: opencloudeu/opencloud:7.2.4
     container_name: opencloud
     restart: unless-stopped
-    user: ${PUID:-1000}:${PGID:-1003}
+    user: ${PUID:-1000}:${PGID:-1000}
     ports:
       - target: 9200
         published: ${APP_PORT}
@@ -44,7 +44,7 @@ services:
       OC_LOG_LEVEL: warn
       IDM_CREATE_DEMO_USERS: "false"
       IDM_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      TZ: ${TZ:-Europe/Sofia}
+      TZ: ${TZ:-Etc/UTC}
       # Work directly on the NAS folders and pick up changes made by Syncthing, File Browser
       # or SMB (inotify watcher, collaborative mode).
       STORAGE_USERS_DRIVER: posix
@@ -76,12 +76,12 @@ services:
         source: ${APP_DATA_DIR}/apps
         target: /var/lib/opencloud/web/assets/apps
       - type: bind
-        source: ${FILES_DIR:-/mnt/nas/files}/spaces
+        source: ${FILES_DIR}/spaces
         target: /var/lib/opencloud/storage/users/spaces
         bind:
           create_host_path: true
       - type: bind
-        source: ${FILES_DIR:-/mnt/nas/files}/personal
+        source: ${FILES_DIR}/personal
         target: /var/lib/opencloud/storage/users/users
         bind:
           create_host_path: true
@@ -121,7 +121,7 @@ services:
         --o:logging.level=warning
         --o:net.frame_ancestors=${OC_HOST}:${APP_PORT}
         --o:net.lok_allow.host[14]=${OC_HOST}
-      TZ: ${TZ:-Europe/Sofia}
+      TZ: ${TZ:-Etc/UTC}
     cap_add:
       - SYS_ADMIN
     security_opt:
@@ -129,7 +129,7 @@ services:
       - apparmor:unconfined
     mem_limit: 1536m
     group_add:
-      - ${PGID:-1003} # reads the certificate key and the proof key
+      - ${PGID:-1000} # reads the certificate key and the proof key
     volumes:
       # OpenCloud's self-signed certificate (cert.pem, key.pem), so a browser that accepted
       # OpenCloud also accepts the editor
@@ -221,10 +221,10 @@ x-docker-apps:
     - key: OC_HOST
       label: LAN address of this host
       type: fqdnip
-      default: 192.168.0.96
+      required: true
     - key: FILES_DIR
       label: Files folder on the host (spaces and personal drives)
-      default: /mnt/nas/files
+      required: true
     - key: ADMIN_PASSWORD
       label: Admin password (first start)
       type: random
@@ -236,7 +236,7 @@ x-docker-apps:
       default: "1000"
     - key: PGID
       label: Group id that owns the files
-      default: "1003"
+      default: "1000"
     - key: TZ
       label: Time zone
-      default: Europe/Sofia
+      default: Etc/UTC

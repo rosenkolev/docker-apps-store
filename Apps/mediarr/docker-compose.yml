@@ -8,8 +8,8 @@ x-common: &common
   restart: unless-stopped
   environment: &env
     PUID: ${PUID:-1000}
-    PGID: ${PGID:-1003}
-    TZ: ${TZ:-Europe/Sofia}
+    PGID: ${PGID:-1000}
+    TZ: ${TZ:-Etc/UTC}
     UMASK: "002"
 
 services:
@@ -65,7 +65,7 @@ services:
         source: ${APP_DATA_DIR}/qbittorrent
         target: /config
       - type: bind
-        source: ${MEDIA_DIR:-/mnt/nas/media}
+        source: ${MEDIA_DIR}
         target: /data
         bind:
           create_host_path: true
@@ -100,7 +100,7 @@ services:
         target: /config
       # /data/movies and /data/downloads
       - type: bind
-        source: ${MEDIA_DIR:-/mnt/nas/media}
+        source: ${MEDIA_DIR}
         target: /data
         bind:
           create_host_path: true
@@ -138,7 +138,7 @@ services:
         target: /config
       # /data/tv-shows and /data/downloads
       - type: bind
-        source: ${MEDIA_DIR:-/mnt/nas/media}
+        source: ${MEDIA_DIR}
         target: /data
         bind:
           create_host_path: true
@@ -174,13 +174,13 @@ services:
         target: /app/config
       # /data/downloads, the same path as in qBittorrent
       - type: bind
-        source: ${MEDIA_DIR:-/mnt/nas/media}
+        source: ${MEDIA_DIR}
         target: /data
         bind:
           create_host_path: true
       # library root, the same folder as Audiobookshelf
       - type: bind
-        source: ${BOOKS_DIR:-/mnt/nas/files/spaces/Books}
+        source: ${BOOKS_DIR}
         target: /books
         bind:
           create_host_path: true
@@ -254,10 +254,10 @@ x-docker-apps:
   variables:
     - key: MEDIA_DIR
       label: Media folder on the host (downloads, movies and TV shows)
-      default: /mnt/nas/media
+      required: true
     - key: BOOKS_DIR
       label: Audiobooks folder on the host (Listenarr)
-      default: /mnt/nas/files/spaces/Books
+      required: true
     - key: PROWLARR_API_KEY
       label: Prowlarr API key
       type: random
@@ -272,7 +272,7 @@ x-docker-apps:
       default: "1000"
     - key: PGID
       label: Group id that owns the media
-      default: "1003"
+      default: "1000"
     - key: TZ
       label: Time zone
-      default: Europe/Sofia
+      default: Etc/UTC

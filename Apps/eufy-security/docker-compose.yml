@@ -9,7 +9,7 @@ services:
     network_mode: host
     environment:
       PORT: "3000"
-      COUNTRY: ${EUFY_COUNTRY:-BG}
+      COUNTRY: ${EUFY_COUNTRY:-US}
       USERNAME: ${EUFY_USER}
       PASSWORD: ${EUFY_PASSWORD}
 
@@ -158,4 +158,4 @@ x-docker-apps:
       type: password
     - key: EUFY_COUNTRY
       label: Eufy account country code
-      default: BG
+      default: US

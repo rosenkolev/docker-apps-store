@@ -12,7 +12,7 @@ services:
         published: ${APP_PORT}
         protocol: tcp
     environment:
-      TZ: ${TZ:-Europe/Sofia}
+      TZ: ${TZ:-Etc/UTC}
       DB_HOSTNAME: database
       DB_USERNAME: postgres
       DB_DATABASE_NAME: immich
@@ -21,7 +21,7 @@ services:
     volumes:
       # photos and videos
       - type: bind
-        source: ${UPLOAD_DIR:-/mnt/nas/photos}
+        source: ${UPLOAD_DIR}
         target: /data
         bind:
           create_host_path: true
@@ -42,7 +42,7 @@ services:
     container_name: immich_machine_learning
     restart: always
     environment:
-      TZ: ${TZ:-Europe/Sofia}
+      TZ: ${TZ:-Etc/UTC}
     volumes:
       - type: bind
         source: ${APP_DATA_DIR}/model-cache
@@ -64,8 +64,8 @@ services:
     container_name: immich_machine_learning_rknn
     restart: always
     environment:
-      TZ: ${TZ:-Europe/Sofia}
-      MACHINE_LEARNING_RKNN_THREADS: ${RKNN_THREADS:-2}
+      TZ: ${TZ:-Etc/UTC}
+      MACHINE_LEARNING_RKNN_THREADS: ${RKNN_THREADS:-1}
     security_opt:
       - systempaths=unconfined
       - apparmor=unconfined
@@ -151,9 +151,9 @@ services:
     image: ghcr.io/dvanbler/immich-transcode:1.0.5
     container_name: immich-transcode
     restart: unless-stopped
-    user: ${PUID:-1000}:${PGID:-1003}
+    user: ${PUID:-1000}:${PGID:-1000}
     environment:
-      TZ: ${TZ:-Europe/Sofia}
+      TZ: ${TZ:-Etc/UTC}
       # empty: dry run (encode and check only); --apply replaces the videos
       APPLY: ${TRANSCODE_APPLY:-}
       INTERVAL: ${TRANSCODE_INTERVAL:-6h}
@@ -260,13 +260,13 @@ x-docker-apps:
   variables:
     - key: UPLOAD_DIR
       label: Photos folder on the host
-      default: /mnt/nas/photos
+      required: true
     - key: DB_PASSWORD
       label: Database password
       type: random
     - key: RKNN_THREADS
       label: NPU threads for machine learning (RK3588)
-      default: "2"
+      default: "1"
     - key: PUBLIC_BASE_URL
       label: Public address of the share links, e.g. https://photos.example.com (Immich Public Proxy)
       type: url
@@ -286,7 +286,7 @@ x-docker-apps:
       default: "1000"
     - key: PGID
       label: "Video shrinker: group id"
-      default: "1003"
+      default: "1000"
     - key: TZ
       label: Time zone
-      default: Europe/Sofia
+      default: Etc/UTC
