@@ -104,7 +104,7 @@ services:
 x-docker-apps:
   id: eufy-security
   version: "3.1.0"
-  revision: 1
+  revision: 2
   release_notes:
     en: The default Eufy account country is now US. Installs that set a country keep it.
     de: Das Standardland des Eufy-Kontos ist jetzt US. Installationen mit gesetztem Land behalten es.
