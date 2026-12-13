@@ -200,6 +200,8 @@ services:
 
 x-docker-apps:
   id: immich
+  version: "v3.4.1"
+  revision: 1
   main: immich-server
   port: "2283"
   architectures:

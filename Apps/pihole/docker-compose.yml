@@ -32,6 +32,8 @@ services:
 
 x-docker-apps:
   id: pihole
+  version: "2026.11.0"
+  revision: 1
   main: pihole
   port: "8100"
   path: /admin

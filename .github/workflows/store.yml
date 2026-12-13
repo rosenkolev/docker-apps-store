@@ -1,7 +1,11 @@
 # Store checks and updates.
-#   push, pull request: check every app.
-#   daily, on demand:   move each app in auto_updated_apps.json to the latest release of its
-#                       repository, check, commit.
+#   pull request:     check every app.
+#   push:             raise the revision of each app whose compose changed since its
+#                     revision was last set (so a failed run is made up), check, commit.
+#   daily, on demand: move each app in auto_updated_apps.json (with the images of the same
+#                     version) to the newest release of its project that is old enough
+#                     (a patch 1 day, a new minor or major 3 days) and whose images are
+#                     published, raise the revisions, check, commit.
 name: Store
 
 on:
@@ -16,7 +20,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: store-${{ github.ref }}
+  # every run that commits to main, also one started by hand from another branch
+  group: store-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 jobs:
@@ -24,97 +29,50 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the history finds the commit that last set each app's revision; runs on
+          # main start from its newest commit, also when another run pushed meanwhile
+          fetch-depth: 0
+          ref: ${{ github.event_name != 'pull_request' && 'main' || '' }}
       - run: pip install -q pyyaml
 
-      - name: Update apps to their latest release
+      - name: Update apps to their newest release
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        # bash: -o pipefail, so a failing script fails the step and nothing is committed
+        shell: bash
+        # releases from GitHub's API: the token allows more requests
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        shell: python
-        run: |
-          import json, os, re, urllib.error, urllib.request
-          from pathlib import Path
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python .github/update_apps.py latest
 
-          def latest_release(repository):
-              req = urllib.request.Request(
-                  f"https://api.github.com/repos/{repository}/releases/latest",
-                  headers={"Accept": "application/vnd.github+json",
-                           "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"})
-              try:
-                  with urllib.request.urlopen(req, timeout=20) as resp:
-                      tag = json.load(resp)["tag_name"]
-              except urllib.error.HTTPError as err:
-                  if err.code == 404:  # no release yet
-                      return None
-                  raise
-              return tag.removeprefix("v")
-
-          changed = []
-          for app in json.loads(Path("auto_updated_apps.json").read_text()):
-              version = latest_release(app["repository"])
-              if not version:
-                  print(f"{app['id']}: no release")
-                  continue
-              path = Path("Apps") / app["id"] / "docker-compose.yml"
-              text = path.read_text()
-              new = re.sub(rf"{re.escape(app['image'])}:[\w.\-]+", f"{app['image']}:{version}", text)
-              if new != text:
-                  path.write_text(new)
-                  changed.append(f"{app['id']} {version}")
-          print("updated:", ", ".join(changed) or "nothing")
-          with open(os.environ["GITHUB_ENV"], "a") as env:
-              env.write(f"CHANGED={', '.join(changed)}\n")
+      # Home Assistant offers an update when the revision goes up; the version follows
+      # the main image. A revision or version changed by hand stays.
+      - name: Raise the revision of apps whose compose changed
+        if: github.event_name != 'pull_request'
+        shell: bash
+        # every changed app, also the ones the step before moved: the commit message
+        run: python .github/update_apps.py bump | tee "$RUNNER_TEMP/changed"
 
       - name: Check every app
-        shell: python
-        run: |
-          import json, sys
-          from pathlib import Path
-          import yaml
-
-          problems = []
-          folders = sorted(p.name for p in Path("Apps").iterdir() if p.is_dir())
-          # the apps updated to their latest release; others keep the tag they have
-          auto = {a["id"]: a for a in json.loads(Path("auto_updated_apps.json").read_text())}
-          for unknown in set(auto) - set(folders):
-              problems.append(f"auto_updated_apps.json: no folder Apps/{unknown}")
-          for name in folders:
-              app = auto.get(name, {"id": name})
-              folder = Path("Apps") / name
-              compose = yaml.safe_load((folder / "docker-compose.yml").read_text())
-              meta = compose.get("x-docker-apps") or {}
-              # `port` only for apps with a web UI
-              for key in ("id", "architectures", "main", "title", "tagline", "description", "icon", "category"):
-                  if key not in meta:
-                      problems.append(f"{app['id']}: x-docker-apps.{key} missing")
-              # every text in English, German and Bulgarian
-              for key in ("title", "tagline", "description", "tips"):
-                  if key in meta and set(meta[key] or {}) != {"en", "de", "bg"}:
-                      problems.append(f"{app['id']}: x-docker-apps.{key} needs en, de and bg")
-              services = compose.get("services") or {}
-              if meta.get("main") not in services:
-                  problems.append(f"{app['id']}: x-docker-apps.main is not a service")
-              # an icon in this repository must be there; an app may use its project's logo
-              if "/rosenkolev/docker-apps-store/" in str(meta.get("icon")) and not (folder / "icon.png").is_file():
-                  problems.append(f"{app['id']}: icon.png missing")
-              images = [s.get("image", "") for s in services.values()]
-              if "image" in app and not any(i.startswith(app["image"] + ":") for i in images):
-                  problems.append(f"{app['id']}: no service uses {app['image']}")
-              if any(i.endswith((":latest", ":edge")) for i in images):
-                  problems.append(f"{app['id']}: images must use a release tag")
-          print("\n".join(problems) or f"{len(folders)} app(s) OK")
-          sys.exit(1 if problems else 0)
+        run: python .github/check_apps.py
 
       - name: Check the compose files
         run: |
           for f in Apps/*/docker-compose.yml; do
-            APP_DATA_DIR=/tmp/test APP_PORT=8000 BT_NAME=test docker compose -f "$f" config -q && echo "ok: $f"
+            APP_DATA_DIR=/tmp/test APP_PORT=8000 BT_NAME=test docker compose -f "$f" config -q ||
+              { echo "::error::$f is not a valid compose file"; exit 1; }
+            echo "ok: $f"
           done
 
       - name: Commit the updates
-        if: env.CHANGED != ''
+        if: github.event_name != 'pull_request'
+        shell: bash
         run: |
+          if git diff --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -qam "Update $CHANGED"
-          git push -q
+          git commit -qam "Update $(grep . "$RUNNER_TEMP/changed" | paste -sd, - | sed 's/,/, /g')"
+          # main moved on meanwhile: not rebased, as the revisions and versions were
+          # worked out from this tree. The run of that push (or tomorrow's) works them
+          # out again from the new main: bump compares with the last revision set.
+          git push -q || echo "::warning::main changed during the run; the next run makes up these updates"

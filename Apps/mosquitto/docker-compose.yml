@@ -46,6 +46,7 @@ x-docker-apps:
   id: mosquitto
   main: mosquitto
   version: "2.1.4"
+  revision: 1
   architectures:
     - amd64
     - arm64

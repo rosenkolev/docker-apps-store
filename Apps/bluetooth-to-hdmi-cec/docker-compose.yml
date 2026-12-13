@@ -1,7 +1,7 @@
 name: bluetooth-to-hdmi-cec
 services:
   bluetooth-to-hdmi-cec:
-    image: ghcr.io/rosenkolev/bluetooth-to-hdmi-cec:0.4.0
+    image: ghcr.io/rosenkolev/bluetooth-to-hdmi-cec:0.4.4
     container_name: bluetooth-to-hdmi-cec
     restart: unless-stopped
     # Bridge network: Docker opens the published port in the host firewall.
@@ -53,6 +53,8 @@ services:
 
 x-docker-apps:
   id: bluetooth-to-hdmi-cec
+  version: "0.4.4"
+  revision: 1
   main: bluetooth-to-hdmi-cec
   port: "8781"
   architectures:

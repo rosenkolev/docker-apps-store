@@ -44,6 +44,8 @@ services:
 
 x-docker-apps:
   id: jellyfin
+  version: "12.4.20261026"
+  revision: 1
   main: jellyfin
   port: "8096"
   architectures:

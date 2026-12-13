@@ -1,12 +1,9 @@
 [
+  { "id": "bluetooth-to-speaker", "wait": false },
+  { "id": "bluetooth-to-hdmi-cec", "wait": false },
   {
-    "id": "bluetooth-to-speaker",
-    "repository": "rosenkolev/bluetooth-to-speaker",
-    "image": "ghcr.io/rosenkolev/bluetooth-to-speaker"
-  },
-  {
-    "id": "bluetooth-to-hdmi-cec",
-    "repository": "rosenkolev/hdmi-cec",
-    "image": "ghcr.io/rosenkolev/bluetooth-to-hdmi-cec"
+    "id": "immich",
+    "same_major": true,
+    "follow": ["ghcr.io/immich-app/immich-machine-learning"]
   }
 ]

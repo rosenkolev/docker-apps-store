@@ -201,6 +201,8 @@ services:
 
 x-docker-apps:
   id: mediarr
+  version: "3.1.0.5799"
+  revision: 1
   main: prowlarr
   port: "9696"
   architectures:

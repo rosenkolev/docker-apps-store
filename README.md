@@ -24,8 +24,24 @@ A **Docker Apps** store: self-hosted apps for [Docker Apps](https://github.com/r
 
 ## Add an app
 
-1. Add `Apps/<app>/docker-compose.yml` with `x-docker-apps` (texts in `en`, `de` and `bg`) and an `icon.png`.
-   See [Create your own app repository](https://github.com/rosenkolev/home-assistant-docker-integration/blob/main/docs/create-a-repository.md).
-2. Only to auto-update its version: add it to `auto_updated_apps.json`. The **Store** workflow then
-   checks its GitHub repository daily, sets the new image tag on a release and commits.
-3. Open a pull request: the **Store** workflow checks it.
+1. Add `Apps/<app>/docker-compose.yml` with `x-docker-apps` (texts in `en`, `de` and `bg`, and a
+   `version`, the version numbers of the main image's tag (`2.1.4` for `2.1.4-alpine`, `v3.4.1` for
+   `v3.4.1`), and `revision: 1`), an `icon.png`, and, for an update, `release_notes`, or a
+   `release_url` to read them from (`https://api.github.com/repos/<owner>/<name>/releases/tags/{version}`, where `{version}` is the app's `version`). See [Create your own app repository](https://github.com/rosenkolev/home-assistant-docker-integration/blob/main/docs/create-a-repository.md).
+2. Only to auto-update its version: add `{ "id": "<app>" }` to `auto_updated_apps.json`. The **Store**
+   workflow then checks the GitHub repository in the app's `source` daily, and moves the main image,
+   and every image tagged with the same version (Immich's machine learning next to its server), to
+   the newest release whose images are published. A release waits first, so one that is pulled or
+   fixed quickly never reaches users: a patch 1 day, a new minor or major version 3 days.
+   `"same_major": true` keeps the app on its major version; `"wait": false` takes a release at once
+   (this store's own apps); `"follow": ["<image>"]` makes the check fail when that image isn't on the
+   main image's version.
+3. When an app's compose file changes on `main`, the **Store** workflow raises its `revision`, and sets
+   `version` to the main image's version when that image changed. A revision or version set by hand
+   stays. It compares with the commit that last set the revision, so a run that failed is made up by
+   the next one. Home Assistant offers an update when the revision goes up, never for an older version, and
+   shows which services get a new image.
+4. Open a pull request: the **Store** workflow checks it.
+
+Revisions need a Docker Apps release that reads them: an older one shows a one-time package update
+for every app when revisions are added.

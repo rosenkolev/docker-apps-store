@@ -166,6 +166,8 @@ services:
 
 x-docker-apps:
   id: opencloud
+  version: "7.2.4"
+  revision: 1
   main: opencloud
   port: "9200"
   scheme: https
