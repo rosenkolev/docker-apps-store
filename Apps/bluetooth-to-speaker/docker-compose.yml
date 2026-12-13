@@ -1,7 +1,7 @@
 name: bluetooth-to-speaker
 services:
   bluetooth-to-speaker:
-    image: ghcr.io/rosenkolev/bluetooth-to-speaker:1.3.0
+    image: ghcr.io/rosenkolev/bluetooth-to-speaker:1.3.3
     container_name: bluetooth-to-speaker
     restart: unless-stopped
     # Host network: Home Assistant and Music Assistant find the DLNA player (SSDP).
@@ -48,6 +48,8 @@ services:
 
 x-docker-apps:
   id: bluetooth-to-speaker
+  version: "1.3.3"
+  revision: 1
   main: bluetooth-to-speaker
   port: "8780"
   architectures:

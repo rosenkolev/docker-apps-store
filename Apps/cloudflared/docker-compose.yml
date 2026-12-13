@@ -19,6 +19,8 @@ services:
 
 x-docker-apps:
   id: cloudflared
+  version: "2026.12.0"
+  revision: 1
   main: cloudflared
   architectures:
     - amd64

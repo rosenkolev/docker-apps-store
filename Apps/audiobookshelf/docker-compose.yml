@@ -40,6 +40,8 @@ services:
 
 x-docker-apps:
   id: audiobookshelf
+  version: "2.38.0"
+  revision: 1
   main: audiobookshelf
   port: "13378"
   architectures:

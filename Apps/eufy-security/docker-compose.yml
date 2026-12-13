@@ -103,6 +103,8 @@ services:
 
 x-docker-apps:
   id: eufy-security
+  version: "3.1.0"
+  revision: 1
   main: eufy-security
   architectures:
     - amd64
