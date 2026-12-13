@@ -26,8 +26,8 @@ A **Docker Apps** store: self-hosted apps for [Docker Apps](https://github.com/r
 
 1. Add `Apps/<app>/docker-compose.yml` with `x-docker-apps` (texts in `en`, `de` and `bg`, and a
    `version`, the version numbers of the main image's tag (`2.1.4` for `2.1.4-alpine`, `v3.4.1` for
-   `v3.4.1`), and `revision: 1`), an `icon.png`, and a `CHANGELOG.md` for changes that the app's own
-   GitHub releases don't describe (`## 3.1.0 (package 2)`). See [Create your own app repository](https://github.com/rosenkolev/home-assistant-docker-integration/blob/main/docs/create-a-repository.md).
+   `v3.4.1`), and `revision: 1`), an `icon.png`, and, for an update, `release_notes`, or a
+   `release_url` to read them from (`https://api.github.com/repos/<owner>/<name>/releases/tags/{version}`, where `{version}` is the app's `version`). See [Create your own app repository](https://github.com/rosenkolev/home-assistant-docker-integration/blob/main/docs/create-a-repository.md).
 2. Only to auto-update its version: add `{ "id": "<app>" }` to `auto_updated_apps.json`. The **Store**
    workflow then checks the GitHub repository in the app's `source` daily, and moves the main image,
    and every image tagged with the same version (Immich's machine learning next to its server), to
