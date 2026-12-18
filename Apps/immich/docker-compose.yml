@@ -4,7 +4,7 @@
 name: immich
 services:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.4.2
+    image: ghcr.io/immich-app/immich-server:v3.4.3
     container_name: immich_server
     restart: always
     ports:
@@ -38,7 +38,7 @@ services:
       disable: false
 
   immich-machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
     container_name: immich_machine_learning
     restart: always
     environment:
@@ -60,7 +60,7 @@ services:
   # The same with the RK3588 NPU (hwaccel.ml.yml, rknn): the official -rknn image. It
   # answers as immich-machine-learning, so turn that one off.
   immich-machine-learning-rknn:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2-rknn
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-rknn
     container_name: immich_machine_learning_rknn
     restart: always
     environment:
@@ -200,8 +200,8 @@ services:
 
 x-docker-apps:
   id: immich
-  version: "v3.4.2"
-  revision: 2
+  version: "v3.4.3"
+  revision: 3
   main: immich-server
   port: "2283"
   architectures:
